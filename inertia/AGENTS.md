@@ -631,44 +631,13 @@ export default function LoginPage() {
 
 ### Available shadcn/ui Components
 
-#### Form Components
-- `Button` - Various button styles and sizes
-- `Input` - Text inputs with proper styling
-- `Label` - Form labels with proper accessibility
-- `Textarea` - Multi-line text input
-- `Select` - Dropdown select component
-- `Checkbox` - Styled checkbox input
-- `RadioGroup` - Radio button groups
-- `Switch` - Toggle switch component
-- `Slider` - Range slider input
+The shadcn/ui library includes a comprehensive set of components covering forms, layout, navigation, feedback, and data display needs. New components can be added as needed using:
 
-#### Layout Components
-- `Card` - Content container with header/footer
-- `Separator` - Visual content separator
-- `Sheet` - Slide-out panel component
-- `Tabs` - Tabbed interface component
-- `Accordion` - Collapsible content sections
+```bash
+yarn shadcn add <component-name>
+```
 
-#### Navigation Components
-- `Breadcrumb` - Navigation breadcrumbs
-- `NavigationMenu` - Main navigation component
-- `Pagination` - Page navigation controls
-- `Command` - Command palette interface
-
-#### Feedback Components
-- `Alert` - Alert messages with variants
-- `AlertDialog` - Modal confirmation dialogs  
-- `Dialog` - General purpose modals
-- `Popover` - Floating content containers
-- `Tooltip` - Hover information tooltips
-- `Toast` - Notification messages
-
-#### Data Display
-- `Avatar` - User avatar component
-- `Badge` - Small status indicators
-- `Progress` - Progress bar component
-- `Skeleton` - Loading state placeholders
-- `Table` - Data table component
+Visit [ui.shadcn.com/docs/components](https://ui.shadcn.com/docs/components) to browse all available components and their documentation.
 
 ### Best Practices for shadcn/ui
 
