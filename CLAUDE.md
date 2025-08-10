@@ -168,9 +168,11 @@ Route-specific middleware:
 ### Testing Strategy
 
 - Unit tests for isolated business logic
-- Functional tests for HTTP endpoints
+- Functional tests for HTTP endpoints and actions
 - Database transactions for test isolation
 - Test files follow `*.spec.ts` pattern in `tests/` directory
+
+For comprehensive testing guidelines, patterns, and requirements, see @tests/AGENTS.md.
 
 ## Important rules
 
