@@ -175,7 +175,8 @@ Route-specific middleware:
 ## Important rules
 
 - **Problems should be fixed and not ignored**: You **MUST NOT** use `any`, `ts-ignore` or `eslint-disable` to skip a problem.
-- When you are given convention/rules instructions you **MUST** store it in your memory inside CLAUDE.md or the proper AGENTS.md file.
+- **ALL ACTIONS MUST BE TESTED**: Every action in `app/actions/` MUST have comprehensive functional tests in `tests/functional/actions/`. No action should be committed without tests.
+- When you are given convention/rules instructions you **MUST** store it in your memory inside @CLAUDE.md or the proper @AGENTS.md file.
 
 ## Workflow
 
