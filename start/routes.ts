@@ -19,5 +19,9 @@ router
   .group(() => {
     router.get('/register', [AuthController, 'register']).as('register')
     router.post('/register', [AuthController, 'register'])
+    router.get('/login', [AuthController, 'login']).as('login')
+    router.post('/login', [AuthController, 'login'])
   })
   .use(middleware.guest())
+
+router.get('/logout', [AuthController, 'logout']).use(middleware.auth()).as('logout')
