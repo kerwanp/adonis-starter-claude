@@ -13,7 +13,7 @@ import { middleware } from './kernel.js'
 const HomeController = () => import('#controllers/home_controller')
 const AuthController = () => import('#controllers/auth_controller')
 
-router.get('/', [HomeController, 'index'])
+router.get('/', [HomeController, 'index']).use(middleware.auth()).as('home')
 
 router
   .group(() => {

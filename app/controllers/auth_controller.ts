@@ -3,7 +3,7 @@ import { registerUserValidator } from '#validators/register_user_validator'
 import RegisterUserAction from '#actions/auth/register_user_action'
 
 export default class AuthController {
-  async register({ request, inertia, response, session }: HttpContext) {
+  async register({ request, inertia, response, session, auth }: HttpContext) {
     // Handle GET request - render the form
     if (request.method() === 'GET') {
       return inertia.render('auth/register')
@@ -14,10 +14,13 @@ export default class AuthController {
       const payload = await request.validateUsing(registerUserValidator)
 
       const registerUserAction = new RegisterUserAction()
-      await registerUserAction.handle(payload)
+      const user = await registerUserAction.handle(payload)
 
-      session.flash('success', 'Account created successfully! Please login.')
-      return response.redirect().toRoute('register')
+      // Authenticate the newly created user
+      await auth.use('web').login(user)
+
+      session.flash('success', 'Welcome! Your account has been created and you are now logged in.')
+      return response.redirect().toRoute('home')
     } catch (error) {
       session.flash('error', 'Failed to create account. Please try again.')
       return response.redirect().back()
