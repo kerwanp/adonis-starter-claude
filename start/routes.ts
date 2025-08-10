@@ -17,7 +17,7 @@ router.get('/', [HomeController, 'index'])
 
 router
   .group(() => {
-    router.get('/register', [AuthController, 'showRegister'])
+    router.get('/register', [AuthController, 'register']).as('register')
     router.post('/register', [AuthController, 'register'])
   })
   .use(middleware.guest())
