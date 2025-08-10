@@ -96,15 +96,15 @@ node ace generate:key
 
 The application follows MVC architecture with:
 
-- **Models** in `app/models/` - Lucid ORM models with Active Record pattern (see [AGENTS.md](app/models/AGENTS.md) for detailed guidelines)
-- **Controllers** in `app/controllers/` - Handle HTTP requests (see [AGENTS.md](app/controllers/AGENTS.md) for detailed guidelines)
-- **Actions** in `app/actions/` - Business logic layer (see [AGENTS.md](app/actions/AGENTS.md) for detailed guidelines)
+- **Models** in `app/models/` - Lucid ORM models with Active Record pattern (see @app/models/AGENTS.md for detailed guidelines)
+- **Controllers** in `app/controllers/` - Handle HTTP requests (see @app/controllers/AGENTS.md for detailed guidelines)
+- **Actions** in `app/actions/` - Business logic layer (see @app/actions/AGENTS.md for detailed guidelines)
 - **Middleware** in `app/middleware/` - Request/response interceptors
-- **Exceptions** in `app/exceptions/` - Custom error handling (see [AGENTS.md](app/exceptions/AGENTS.md) for detailed guidelines)
+- **Exceptions** in `app/exceptions/` - Custom error handling (see @app/exceptions/AGENTS.md for detailed guidelines)
 
 #### Frontend Structure
 
-React application in `inertia/` directory (see [AGENTS.md](inertia/AGENTS.md) for detailed guidelines):
+React application in `inertia/` directory (see @inertia/AGENTS.md for detailed guidelines):
 
 - **Pages** in `inertia/pages/` - React components that map to routes
 - **Components** in `inertia/components/` - Reusable React components
@@ -130,7 +130,7 @@ React application in `inertia/` directory (see [AGENTS.md](inertia/AGENTS.md) fo
 - Models extend `BaseModel` from Lucid ORM
 - Relationships defined using decorators (@hasMany, @belongsTo, etc.)
 - Query builder pattern for complex queries
-- Factories in `database/factories/` for test data generation (see [AGENTS.md](database/factories/AGENTS.md) for detailed guidelines)
+- Factories in `database/factories/` for test data generation (see @database/factories/AGENTS.md for detailed guidelines)
 
 ### Import Aliases
 
@@ -175,7 +175,7 @@ Route-specific middleware:
 ## Important rules
 
 - **Problems should be fixed and not ignored**: You **MUST NOT** use `any`, `ts-ignore` or `eslint-disable` to skip a problem.
-- When you are given convention/rules instructions you **MUST** store it in your memory inside `CLAUDE.md` or the proper `AGENTS.md` file.
+- When you are given convention/rules instructions you **MUST** store it in your memory inside CLAUDE.md or the proper AGENTS.md file.
 
 ## Workflow
 
@@ -197,6 +197,7 @@ After making ANY changes (no matter how small):
 ### When to Commit
 
 You MUST commit after:
+
 - Creating new files or directories
 - Modifying existing files
 - Adding features or fixing bugs
