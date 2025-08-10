@@ -337,6 +337,381 @@ export default function FlashMessage() {
 }
 ```
 
+## UI Components with shadcn/ui
+
+### Setup and Configuration
+
+The project uses [shadcn/ui](https://ui.shadcn.com/) for pre-built, accessible React components built on top of Radix UI and styled with Tailwind CSS v4.
+
+#### Configuration
+- **Config file**: `components.json` in project root
+- **Style**: "new-york" variant
+- **Base color**: neutral
+- **Icon library**: Lucide React
+- **Component path**: `inertia/components/ui/`
+- **Utils path**: `inertia/lib/utils.ts`
+
+#### Adding Components
+```bash
+# Add individual components
+yarn shadcn add button
+yarn shadcn add input
+yarn shadcn add card
+yarn shadcn add dialog
+
+# Add multiple components at once
+yarn shadcn add button input card dialog
+```
+
+### Using shadcn/ui Components
+
+#### Basic Button Component
+```typescript
+import { Button } from '@/components/ui/button'
+
+export default function ExamplePage() {
+  return (
+    <div className="space-y-4">
+      <Button variant="default" size="default">
+        Default Button
+      </Button>
+      <Button variant="destructive" size="sm">
+        Delete
+      </Button>
+      <Button variant="outline" size="lg">
+        Outline Button
+      </Button>
+      <Button variant="ghost">
+        Ghost Button
+      </Button>
+    </div>
+  )
+}
+```
+
+#### Form Components
+```typescript
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+
+export default function ContactForm() {
+  return (
+    <Card className="w-full max-w-md mx-auto">
+      <CardHeader>
+        <CardTitle>Contact Us</CardTitle>
+        <CardDescription>
+          Send us a message and we'll get back to you.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="name">Name</Label>
+          <Input id="name" placeholder="Your name" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" type="email" placeholder="your@email.com" />
+        </div>
+        <Button type="submit" className="w-full">
+          Send Message
+        </Button>
+      </CardContent>
+    </Card>
+  )
+}
+```
+
+#### Dialog/Modal Components
+```typescript
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
+
+export default function ConfirmDialog() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="destructive">Delete Account</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Are you absolutely sure?</DialogTitle>
+          <DialogDescription>
+            This action cannot be undone. This will permanently delete your
+            account and remove your data from our servers.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex justify-end space-x-2">
+          <Button variant="outline">Cancel</Button>
+          <Button variant="destructive">Delete</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+```
+
+### Customizing shadcn/ui Components
+
+#### Extending Component Variants
+```typescript
+// inertia/components/ui/button.tsx (after running yarn shadcn add button)
+import * as React from 'react'
+import { Slot } from '@radix-ui/react-slot'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { cn } from '@/lib/utils'
+
+const buttonVariants = cva(
+  'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
+  {
+    variants: {
+      variant: {
+        default: 'bg-primary text-primary-foreground shadow hover:bg-primary/90',
+        destructive: 'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
+        outline: 'border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground',
+        secondary: 'bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80',
+        ghost: 'hover:bg-accent hover:text-accent-foreground',
+        link: 'text-primary underline-offset-4 hover:underline',
+        // Custom variants
+        success: 'bg-green-600 text-white shadow hover:bg-green-700',
+        warning: 'bg-yellow-600 text-white shadow hover:bg-yellow-700',
+      },
+      size: {
+        default: 'h-9 px-4 py-2',
+        sm: 'h-8 rounded-md px-3 text-xs',
+        lg: 'h-10 rounded-md px-8',
+        icon: 'h-9 w-9',
+        // Custom sizes
+        xl: 'h-12 rounded-md px-10 text-lg',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+      size: 'default',
+    },
+  }
+)
+
+// Usage with custom variants
+<Button variant="success" size="xl">
+  Save Changes
+</Button>
+```
+
+#### Creating Composite Components
+```typescript
+// inertia/components/forms/search-input.tsx
+import { Search } from 'lucide-react'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+
+interface SearchInputProps {
+  placeholder?: string
+  onSearch?: (query: string) => void
+}
+
+export function SearchInput({ placeholder = "Search...", onSearch }: SearchInputProps) {
+  const [query, setQuery] = React.useState('')
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    onSearch?.(query)
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex w-full max-w-sm items-center space-x-2">
+      <Input
+        type="search"
+        placeholder={placeholder}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      <Button type="submit" size="icon">
+        <Search className="h-4 w-4" />
+      </Button>
+    </form>
+  )
+}
+```
+
+### Integration with Inertia Forms
+
+```typescript
+import { useForm } from '@inertiajs/react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+
+interface LoginFormData {
+  email: string
+  password: string
+  remember: boolean
+}
+
+export default function LoginPage() {
+  const { data, setData, post, processing, errors } = useForm<LoginFormData>({
+    email: '',
+    password: '',
+    remember: false,
+  })
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    post('/login')
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle className="text-2xl text-center">Sign In</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {Object.keys(errors).length > 0 && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertDescription>
+                {Object.values(errors)[0]}
+              </AlertDescription>
+            </Alert>
+          )}
+          
+          <form onSubmit={submit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={data.email}
+                onChange={(e) => setData('email', e.target.value)}
+                className={errors.email ? 'border-red-500' : ''}
+              />
+              {errors.email && (
+                <p className="text-sm text-red-500">{errors.email}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                value={data.password}
+                onChange={(e) => setData('password', e.target.value)}
+                className={errors.password ? 'border-red-500' : ''}
+              />
+              {errors.password && (
+                <p className="text-sm text-red-500">{errors.password}</p>
+              )}
+            </div>
+
+            <Button 
+              type="submit" 
+              className="w-full" 
+              disabled={processing}
+            >
+              {processing ? 'Signing In...' : 'Sign In'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+```
+
+### Available shadcn/ui Components
+
+#### Form Components
+- `Button` - Various button styles and sizes
+- `Input` - Text inputs with proper styling
+- `Label` - Form labels with proper accessibility
+- `Textarea` - Multi-line text input
+- `Select` - Dropdown select component
+- `Checkbox` - Styled checkbox input
+- `RadioGroup` - Radio button groups
+- `Switch` - Toggle switch component
+- `Slider` - Range slider input
+
+#### Layout Components
+- `Card` - Content container with header/footer
+- `Separator` - Visual content separator
+- `Sheet` - Slide-out panel component
+- `Tabs` - Tabbed interface component
+- `Accordion` - Collapsible content sections
+
+#### Navigation Components
+- `Breadcrumb` - Navigation breadcrumbs
+- `NavigationMenu` - Main navigation component
+- `Pagination` - Page navigation controls
+- `Command` - Command palette interface
+
+#### Feedback Components
+- `Alert` - Alert messages with variants
+- `AlertDialog` - Modal confirmation dialogs  
+- `Dialog` - General purpose modals
+- `Popover` - Floating content containers
+- `Tooltip` - Hover information tooltips
+- `Toast` - Notification messages
+
+#### Data Display
+- `Avatar` - User avatar component
+- `Badge` - Small status indicators
+- `Progress` - Progress bar component
+- `Skeleton` - Loading state placeholders
+- `Table` - Data table component
+
+### Best Practices for shadcn/ui
+
+1. **Always use the cn() utility** for combining classes:
+   ```typescript
+   import { cn } from '@/lib/utils'
+   
+   <Button className={cn('custom-class', someCondition && 'conditional-class')}>
+     Click me
+   </Button>
+   ```
+
+2. **Extend components when needed** rather than modifying the original:
+   ```typescript
+   // Good: Create a custom variant
+   const CustomButton = ({ className, ...props }) => (
+     <Button className={cn('bg-brand text-white', className)} {...props} />
+   )
+   ```
+
+3. **Use forwardRef for custom components**:
+   ```typescript
+   const CustomInput = React.forwardRef<
+     React.ElementRef<typeof Input>,
+     React.ComponentPropsWithoutRef<typeof Input>
+   >(({ className, ...props }, ref) => (
+     <Input className={cn('custom-styles', className)} ref={ref} {...props} />
+   ))
+   ```
+
+4. **Follow accessibility guidelines** provided by Radix UI components
+
+5. **Keep component imports organized**:
+   ```typescript
+   // Group shadcn/ui imports
+   import { Button } from '@/components/ui/button'
+   import { Input } from '@/components/ui/input'
+   import { Card, CardContent, CardHeader } from '@/components/ui/card'
+   
+   // Then other imports
+   import { useForm } from '@inertiajs/react'
+   ```
+
 ## Styling with Tailwind CSS
 
 ### Component Styling Patterns
