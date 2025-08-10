@@ -1,0 +1,199 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Build & Commands
+
+- `yarn typecheck` - Typecheck and lint everything
+- `yarn format` - Format all files using Prettier
+- `yarn lint` - Lint all files using ESLint
+- `yarn typecheck` - Type checking all files
+- `yarn test` - Run all tests
+- `yarn test --files="<file_path>"` - Run specific test file
+- `yarn dev` - Start development server
+- `yarn build` - Build for production
+
+### Testing
+
+```bash
+# Run all tests
+yarn test
+
+# Run a single test file
+yarn test --files="<file_path>"
+```
+
+### Development environment
+
+- Frontend dev server: <http://localhost:3333>
+- PostgreSQL Database:
+  - Host: localhost
+  - Port: 5432
+  - Username: adonis
+  - Password: adonis
+- Redis Database
+  - Host: localhost
+  - Port: 6379
+
+### Testing
+
+```bash
+# Run all tests
+yarn test
+
+# Run specific test file
+node ace test tests/unit/example.spec.ts
+
+# Run tests with watch mode
+yarn test --watch
+```
+
+### Database Management
+
+```bash
+# Run migrations
+node ace migration:run
+
+# Rollback migrations
+node ace migration:rollback
+
+# Create new migration
+node ace make:migration migration_name
+
+# Create model
+node ace make:model ModelName
+```
+
+### Common Ace Commands
+
+```bash
+# Create controller
+node ace make:controller ControllerName
+
+# Create middleware
+node ace make:middleware MiddlewareName
+
+# List all routes
+node ace list:routes
+
+# Generate app key
+node ace generate:key
+```
+
+## Architecture Overview
+
+### Tech Stack
+
+- **Backend**: AdonisJS v6 with TypeScript
+- **Frontend**: React 19 with InertiaJS for SPA-like experience
+- **Database**: PostgreSQL with Lucid ORM
+- **Build**: Vite for frontend bundling
+- **Testing**: Japa framework
+
+### Key Architectural Patterns
+
+#### Backend Structure
+
+The application follows MVC architecture with:
+
+- **Models** in `app/models/` - Lucid ORM models with Active Record pattern (see [AGENTS.md](app/models/AGENTS.md) for detailed guidelines)
+- **Controllers** in `app/controllers/` - Handle HTTP requests (see [AGENTS.md](app/controllers/AGENTS.md) for detailed guidelines)
+- **Actions** in `app/actions/` - Business logic layer (see [AGENTS.md](app/actions/AGENTS.md) for detailed guidelines)
+- **Middleware** in `app/middleware/` - Request/response interceptors
+- **Exceptions** in `app/exceptions/` - Custom error handling (see [AGENTS.md](app/exceptions/AGENTS.md) for detailed guidelines)
+
+#### Frontend Structure
+
+React application in `inertia/` directory:
+
+- **Pages** in `inertia/pages/` - React components that map to routes
+- **Components** in `inertia/components/` - Reusable React components
+- **Shared data** via Inertia props from backend controllers
+
+#### Routing and Data Flow
+
+1. Routes defined in `start/routes.ts` map URLs to controller actions
+2. Controllers return Inertia responses with `inertia.render('PageName', props)`
+3. Inertia automatically hydrates the React component with props
+4. Form submissions use Inertia's `router.post()` for SPA-like navigation
+
+#### Authentication
+
+- Session-based auth configured in `config/auth.ts`
+- User model with email/password authentication
+- Auth middleware (`auth`) protects routes requiring login
+- Guest middleware (`guest`) for routes only accessible to non-authenticated users
+
+#### Database Patterns
+
+- Migrations in `database/migrations/` for schema versioning
+- Models extend `BaseModel` from Lucid ORM
+- Relationships defined using decorators (@hasMany, @belongsTo, etc.)
+- Query builder pattern for complex queries
+- Factories in `database/factories/` for test data generation (see [AGENTS.md](database/factories/AGENTS.md) for detailed guidelines)
+
+### Import Aliases
+
+The project uses `#` prefix for absolute imports:
+
+- `#controllers/*` → `app/controllers/*`
+- `#models/*` → `app/models/*`
+- `#middleware/*` → `app/middleware/*`
+- `#services/*` → `app/services/*`
+- `#exceptions/*` → `app/exceptions/*`
+
+### Environment Configuration
+
+- Environment variables validated in `start/env.ts`
+- Configuration files in `config/` directory consume env vars
+- Database connection uses `DB_*` environment variables
+- Session secret uses `APP_KEY` (generate with `node ace generate:key`)
+
+### Middleware Stack
+
+Global middleware (applied to all routes):
+
+- Static file serving
+- CORS handling
+- Vite integration for HMR
+- Inertia middleware for SPA behavior
+
+Route-specific middleware:
+
+- Body parser for form/JSON data
+- Session management
+- Shield for security headers
+- Authentication checks
+
+### Testing Strategy
+
+- Unit tests for isolated business logic
+- Functional tests for HTTP endpoints
+- Database transactions for test isolation
+- Test files follow `*.spec.ts` pattern in `tests/` directory
+
+## Important rules
+
+- **Problems should be fixed and not ignored**: You **MUST NOT** use `any`, `ts-ignore` or `eslint-disable` to skip a problem.
+- When you are given convention/rules instructions you **MUST** store it in your memory inside `CLAUDE.md` or the proper `AGENTS.md` file.
+
+## Workflow
+
+When you have made new changes and finished a task **you must ALWAYS commit your changes**.
+
+To consider a task done:
+
+- Every tests must pass and no tests should be skipped: `yarn test`
+- Files must be properly formatted: `yarn format`
+- Files must be properly linted: `yarn lint`
+- Typecheck must pass: `yarn typecheck`
+- The application must build properly `yarn build`
+
+### Commit convention
+
+- Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for commit messages.
+- All tests must pass before committing. Always run `yarn test`, `yarn format`, `yarn lint` and `yarn typecheck` before committing
+- Never commit secrets, credentials or API keys
+- Never use `git push --force` on the main branch
+- Use `git push --force-with-lease` for feature branches if needed
+- Always verify current branch before force operations
