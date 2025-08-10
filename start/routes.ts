@@ -8,7 +8,16 @@
 */
 
 import router from '@adonisjs/core/services/router'
+import { middleware } from './kernel.js'
 
 const HomeController = () => import('#controllers/home_controller')
+const AuthController = () => import('#controllers/auth_controller')
 
 router.get('/', [HomeController, 'index'])
+
+router
+  .group(() => {
+    router.get('/register', [AuthController, 'showRegister'])
+    router.post('/register', [AuthController, 'register'])
+  })
+  .use(middleware.guest())

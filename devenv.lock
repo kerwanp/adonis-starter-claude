@@ -87,27 +87,11 @@
         "type": "github"
       }
     },
-    "nixpkgs-playwright": {
-      "locked": {
-        "lastModified": 1754783664,
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "ab107b131c72052e56cb1cae9f7f867be5bf7b87",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "ab107b131c72052e56cb1cae9f7f867be5bf7b87",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "devenv": "devenv",
         "git-hooks": "git-hooks",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-playwright": "nixpkgs-playwright",
         "pre-commit-hooks": [
           "git-hooks"
         ]

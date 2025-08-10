@@ -104,7 +104,7 @@ The application follows MVC architecture with:
 
 #### Frontend Structure
 
-React application in `inertia/` directory:
+React application in `inertia/` directory (see [AGENTS.md](inertia/AGENTS.md) for detailed guidelines):
 
 - **Pages** in `inertia/pages/` - React components that map to routes
 - **Components** in `inertia/components/` - Reusable React components
@@ -179,15 +179,33 @@ Route-specific middleware:
 
 ## Workflow
 
-When you have made new changes and finished a task **you must ALWAYS commit your changes**.
+**CRITICAL: You MUST ALWAYS commit changes after completing ANY task or making ANY modifications to the codebase.**
 
-To consider a task done:
+### Mandatory Commit Process
 
-- Every tests must pass and no tests should be skipped: `yarn test`
-- Files must be properly formatted: `yarn format`
-- Files must be properly linted: `yarn lint`
-- Typecheck must pass: `yarn typecheck`
-- The application must build properly `yarn build`
+After making ANY changes (no matter how small):
+
+1. **ALWAYS run the full validation suite:**
+   - `yarn test` - Every test must pass, no tests should be skipped
+   - `yarn format` - Files must be properly formatted
+   - `yarn lint` - Files must be properly linted
+   - `yarn typecheck` - TypeScript must compile without errors
+   - `yarn build` - Application must build successfully
+
+2. **ALWAYS commit your changes** using the commit conventions below
+
+### When to Commit
+
+You MUST commit after:
+- Creating new files or directories
+- Modifying existing files
+- Adding features or fixing bugs
+- Updating documentation
+- Refactoring code
+- Adding tests
+- ANY change to the codebase whatsoever
+
+**NO EXCEPTIONS: Every task completion requires a commit.**
 
 ### Commit convention
 

@@ -2,8 +2,6 @@
 inputs:
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
-  nixpkgs-playwright:
-    url: github:NixOS/nixpkgs/ab107b131c72052e56cb1cae9f7f867be5bf7b87
 # If you're using non-OSS software, you can set allowUnfree to true.
 # allowUnfree: true
 
