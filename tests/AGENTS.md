@@ -123,56 +123,77 @@ tests/
 3. **Error Handling**: Actions handle business rule violations and edge cases
 4. **Data Integrity**: Actions ensure data consistency across operations
 
+### What NOT to Test in Actions
+
+**IMPORTANT**: Focus on testing business logic, not framework features. Avoid testing:
+
+1. **ORM Features**:
+   - Auto-generated timestamps (`createdAt`, `updatedAt`)
+   - Auto-incrementing IDs
+   - Property existence on models
+   - Database field types
+
+2. **Framework Features**:
+   - Validation rules (test at controller level)
+   - Serialization behavior
+   - TypeScript type checking
+   - Hash algorithms (trust the framework)
+
+3. **Implementation Details**:
+   - Specific error message text
+   - Password hash lengths or formats
+   - Internal method calls
+   - Database query specifics
+
+4. **External Dependencies**:
+   - Database constraint enforcement (trust the database)
+   - Third-party service implementations
+   - Network timeouts or retries
+
 ### Action Test Structure
 
 ```typescript
 import { test } from '@japa/runner'
-import Database from '@adonisjs/lucid/database'
+import User from '#models/user'
 import { UserFactory } from '#database/factories/user'
 import RegisterUserAction from '#actions/auth/register_user_action'
 
-test.group('RegisterUserAction', (group) => {
-  // Setup database transaction isolation
-  group.each.setup(async () => {
-    await Database.beginGlobalTransaction()
-    return () => Database.rollbackGlobalTransaction()
-  })
-
-  test('successful execution path', async ({ assert }) => {
+test.group('RegisterUserAction', () => {
+  // No setup needed - database is automatically reset after each test cycle
+  // and factories handle test data creation
+  
+  test('creates user with hashed password and saves to database', async ({ assert }) => {
     const action = new RegisterUserAction()
     
-    // Test with valid input
-    const result = await action.handle({
+    const user = await action.handle({
       email: 'test@example.com',
       password: 'password123'
     })
     
-    // Verify results
-    assert.exists(result.id)
-    assert.equal(result.email, 'test@example.com')
+    // Test business logic: user creation
+    assert.exists(user.id)
+    assert.equal(user.email, 'test@example.com')
     
-    // Verify database state
-    const user = await User.find(result.id)
-    assert.isNotNull(user)
+    // Test business logic: password hashing
+    assert.notEqual(user.password, 'password123')
+    
+    // Test integration: database persistence
+    const savedUser = await User.find(user.id)
+    assert.isNotNull(savedUser)
   })
 
-  test('error conditions', async ({ assert }) => {
-    // Create existing user
+  test('prevents duplicate email registration', async ({ assert }) => {
     await UserFactory.merge({ email: 'existing@example.com' }).create()
     
     const action = new RegisterUserAction()
     
-    // Test duplicate email
+    // Test business rule: unique email constraint
     await assert.rejects(
       () => action.handle({
         email: 'existing@example.com',
         password: 'password123'
       })
     )
-  })
-
-  test('edge cases', async ({ assert }) => {
-    // Test boundary conditions, empty values, etc.
   })
 })
 ```
@@ -187,18 +208,38 @@ test.group('RegisterUserAction', (group) => {
 
 ## Database Testing Strategies
 
-### Transaction Isolation
+### Database Reset vs Transaction Isolation
 
-Use database transactions for test isolation to ensure tests don't affect each other:
+**Default Approach**: Use the built-in database reset mechanism for most tests:
 
 ```typescript
-test.group('MyTests', (group) => {
-  group.each.setup(async () => {
-    await Database.beginGlobalTransaction()
-    return () => Database.rollbackGlobalTransaction()
+test.group('MyTests', () => {
+  // No setup needed - database is automatically truncated after each test cycle
+  // This is configured in tests/bootstrap.ts
+  
+  test('my test', async ({ assert }) => {
+    const user = await UserFactory.create()
+    // Test logic here
   })
 })
 ```
+
+**When to Use Transaction Isolation**: Only use transactions when you need fine-grained control:
+
+```typescript
+test.group('ComplexTransactionTests', (group) => {
+  group.each.setup(async () => {
+    await db.beginGlobalTransaction()
+    return () => db.rollbackGlobalTransaction()
+  })
+  
+  test('complex multi-step operation', async ({ assert }) => {
+    // Test that requires transaction rollback for cleanup
+  })
+})
+```
+
+**Key Rule**: Don't use transactions unless you have a specific need - the framework handles database cleanup automatically.
 
 ### Factory Usage
 
@@ -700,6 +741,113 @@ jobs:
         run: yarn test
 ```
 
+## Testing Anti-Patterns to Avoid
+
+### 1. Over-Testing Framework Features
+
+```typescript
+// ❌ Bad: Testing ORM timestamps
+test('sets createdAt timestamp', async ({ assert }) => {
+  const user = await registerUserAction.handle(userData)
+  assert.exists(user.createdAt)
+  assert.instanceOf(user.createdAt, DateTime)
+})
+
+// ✅ Good: Focus on business logic only
+test('creates user with hashed password', async ({ assert }) => {
+  const user = await registerUserAction.handle(userData)
+  assert.notEqual(user.password, userData.password)
+})
+```
+
+### 2. Redundant Test Cases
+
+```typescript
+// ❌ Bad: Multiple tests for the same functionality
+test('creates user', async ({ assert }) => {
+  const user = await action.handle(userData)
+  assert.exists(user.id)
+})
+
+test('saves user to database', async ({ assert }) => {
+  const user = await action.handle(userData)
+  const saved = await User.find(user.id)
+  assert.exists(saved)
+})
+
+test('returns user object', async ({ assert }) => {
+  const user = await action.handle(userData)
+  assert.exists(user)
+})
+
+// ✅ Good: Single consolidated test
+test('creates and saves user with hashed password', async ({ assert }) => {
+  const user = await action.handle(userData)
+  
+  assert.exists(user.id)
+  assert.notEqual(user.password, userData.password)
+  
+  const saved = await User.find(user.id)
+  assert.isNotNull(saved)
+})
+```
+
+### 3. Property Existence Testing
+
+```typescript
+// ❌ Bad: Testing property existence and types
+test('user has correct properties', async ({ assert }) => {
+  const user = await action.handle(userData)
+  
+  assert.exists(user.id)
+  assert.exists(user.email)
+  assert.exists(user.password)
+  assert.isNumber(user.id)
+  assert.isString(user.email)
+  assert.isUndefined(user.fullName)
+})
+
+// ✅ Good: Test business behavior
+test('creates user with provided email', async ({ assert }) => {
+  const user = await action.handle({
+    email: 'test@example.com',
+    password: 'password123'
+  })
+  
+  assert.equal(user.email, 'test@example.com')
+})
+```
+
+### 4. Testing Validation at Wrong Level
+
+```typescript
+// ❌ Bad: Testing validation in action tests
+test('rejects empty email', async ({ assert }) => {
+  await assert.rejects(() => action.handle({
+    email: '',
+    password: 'password123'
+  }))
+})
+
+test('rejects invalid email format', async ({ assert }) => {
+  await assert.rejects(() => action.handle({
+    email: 'invalid-email',
+    password: 'password123'
+  }))
+})
+
+// ✅ Good: Test validation in controller tests
+test('POST /register validates email format', async ({ client }) => {
+  const response = await client
+    .post('/register')
+    .json({
+      email: 'invalid-email',
+      password: 'password123'
+    })
+    .expectStatus(422)
+})
+```
+
 ## Common Testing Pitfalls
 
 ### 1. Testing Implementation Details
@@ -810,10 +958,25 @@ test('registration', async ({ assert }) => {
 
 Testing is a critical part of the development workflow in this AdonisJS application. Key requirements:
 
+### Do Test
 1. **All actions MUST be tested** with comprehensive functional tests
-2. **Use database transactions** for proper test isolation
-3. **Test real integration scenarios** rather than mocking everything
-4. **Write clear, maintainable tests** that document expected behavior
+2. **Business logic and workflows** that actions are responsible for
+3. **Integration between actions and database/services**
+4. **Error handling for business rule violations**
+5. **Real scenarios** that users will encounter
+
+### Don't Test
+1. **Framework features** like ORM timestamps, auto-incrementing IDs
+2. **Property existence or types** (TypeScript handles this)
+3. **Validation rules** in action tests (test at controller level)
+4. **Implementation details** like specific error messages or hash formats
+5. **Multiple redundant tests** for the same functionality
+
+### Best Practices
+1. **Use database transactions** for proper test isolation
+2. **Write focused, consolidated tests** that cover business behavior
+3. **Test behavior, not implementation details**
+4. **Keep tests maintainable** with clear, descriptive names
 5. **Follow the established patterns** for consistency across the codebase
 
 For specific implementation patterns, refer to the relevant AGENTS.md files in each domain directory.
